@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d19">
+<title>أتوقع حيعجبك ❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(ellipse at top,#39234c,#100d19 70%);
+ color:#eee0fa;
+ font-family:Cairo,sans-serif;
+ overflow-x:hidden;
+}
+
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{
+ position:absolute;background:white;border-radius:50%;
+ animation:twinkle 3s infinite alternate;
+}
+@keyframes twinkle{to{opacity:.15;transform:scale(.5)}}
+
+main{
+ position:relative;z-index:1;
+ width:min(100%,500px);
+ min-height:100vh;
+ margin:auto;padding:30px 22px;
+ display:flex;align-items:center;justify-content:center;
+}
+
+.screen{display:none;width:100%;text-align:center;animation:appear .7s ease}
+.screen.active{display:block}
+@keyframes appear{
+ from{opacity:0;transform:translateY(16px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.small{color:#c39ce8;letter-spacing:3px;font-size:11px;margin-bottom:20px}
+h1,h2{font-family:Amiri,serif;font-weight:400}
+h1{font-size:45px;line-height:1.6}
+h2{font-size:34px}
+p{color:#b9a9c9;line-height:2.1;font-size:14px}
+.moon{font-size:65px;color:#e3c4ff;filter:drop-shadow(0 0 20px #b994e8);margin:15px}
+.line{width:60px;height:1px;background:#c39ce8;margin:25px auto}
+
+button{
+ border:1px solid #a77bcf;
+ background:linear-gradient(120deg,#68428b,#392448);
+ color:white;padding:13px 28px;border-radius:30px;
+ font-family:inherit;font-size:14px;cursor:pointer;margin-top:20px;
+ transition:.3s;
+}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+
+input,textarea{
+ width:100%;background:#211a2d;color:white;
+ border:1px solid #654c7b;border-radius:14px;
+ padding:15px;font-family:inherit;font-size:14px;
+ margin-top:15px;outline:none;
+}
+textarea{resize:vertical;min-height:110px}
+input:focus,textarea:focus{border-color:#c39ce8}
+
+.progress{
+ height:3px;background:#34283f;margin:25px 0;
+ border-radius:10px;overflow:hidden;
+}
+.progress span{
+ display:block;height:100%;background:#c39ce8;
+ transition:.4s;
+}
+
+.question-number{color:#c39ce8;font-size:12px}
+.question-title{font-family:Amiri,serif;font-size:32px;margin:25px 0}
+.question-note{font-size:12px;color:#927ca5}
+
+.gifts{display:grid;gap:15px;margin-top:30px}
+.gift{
+ background:#211a2d;border:1px solid #493657;
+ border-radius:18px;padding:20px;
+ display:flex;align-items:center;gap:15px;text-align:right;
+ cursor:pointer;
+}
+.gift .emoji{font-size:35px}
+.gift h3{margin:0;font-size:15px}
+.gift p{margin:3px 0;font-size:12px}
+.gift-status{margin-right:auto;color:#c39ce8;font-size:12px}
+.locked{opacity:.35;cursor:not-allowed}
+.available{border-color:#b994e8;box-shadow:0 0 20px #b994e822}
+.done{border-color:#8f76a9}
+
+.card{
+ background:#211a2d;border:1px solid #59446c;
+ border-radius:22px;padding:25px 20px;margin-top:25px;
+}
+.big{font-size:55px}
+audio{width:100%;margin-top:20px}
+.photo{width:100%;max-height:380px;object-fit:contain;border-radius:15px;margin-top:20px;display:none}
+.memory{font-family:Amiri,serif;font-size:23px;line-height:2.2;white-space:pre-wrap}
+.footer{font-size:10px;color:#786887;margin-top:40px;letter-spacing:2px}
+</style>
+</head>
+
+<body>
+<div id="stars"></div>
+<main>
+
+<!-- الافتتاحية -->
+<section class="screen active" id="welcome">
+ <div class="small">أتوقع حيعجبك</div>
+ <div class="moon">☾</div>
+ <h1>شغلات ما نسيتها<br>ولا حنساها</h1>
+ <div class="line"></div>
+ <p>هاد نعمل بس عشانك وإلك</p>
+ <p>صُنع بحب ❤️</p>
+ <button onclick="show('questions')">افتحي الرسالة ✧</button>
+ <div class="footer">MADE WITH LOVE</div>
+</section>
+
+<!-- الأسئلة الأربعة -->
+<section class="screen" id="questions">
+ <div class="small">A FEW QUESTIONS</div>
+ <div class="moon">✧</div>
+ <h2>جاوبي عيني ❤️</h2>
+ <div class="progress"><span id="qProgress"></span></div>
+ <div class="question-number" id="qNumber"></div>
+ <div class="question-title" id="qTitle"></div>
+ <textarea id="qAnswer" placeholder="اكتبي إجابتك هون..." maxlength="1500"></textarea>
+ <button id="nextQuestion" onclick="nextQuestion()">التالي ❤️</button>
+ <p class="question-note" id="qNote">جاوبي من قلبك...</p>
+</section>
+
+<!-- قائمة الهدايا -->
+<section class="screen" id="gifts">
+ <div class="small">A LITTLE SOMETHING FOR YOU</div>
+ <h2>هالشغلات قراب كثير ع قلبي</h2>
+ <p>يمكن تتوقعيهم بس مستحيل تعرفي غلاوتهم علي</p>
+ <div class="progress"><span id="giftProgress"></span></div>
+
+ <div class="gifts">
+  <div class="gift available" id="gift0" onclick="openGift(0)">
+   <div class="emoji">🎵</div>
+   <div><h3>الشغلة الأولى</h3><p>هيدي الغنيه</p></div>
+   <div class="gift-status">افتحيها</div>
+  </div>
+
+  <div class="gift locked" id="gift1">
+   <div class="emoji">📷</div>
+   <div><h3>الشغلة الثانية</h3><p>هيدي الصورة</p></div>
+   <div class="gift-status">🔒</div>
+  </div>
+
+  <div class="gift locked" id="gift2">
+   <div class="emoji">💌</div>
+   <div><h3>الشغلة الثالثة</h3><p>هيدا المسج</p></div>
+   <div class="gift-status">🔒</div>
+  </div>
+ </div>
+</section>
+
+<!-- الهدية الأولى -->
+<section class="screen" id="song">
+ <div class="small">THE FIRST GIFT</div>
+ <div class="moon">♫</div>
+ <h2>هيدي الغنيه</h2>
+ <div class="card">
+  <div class="big">🎧</div>
+  <h3 id="songName">البدلة والفستان</h3>
+  <p>في أغاني إلها مكان غير عن كل الأغاني...</p>
+  <audio id="audio" controls preload="none"></audio>
+ </div>
+ <button onclick="completeGift(0)">خلصت، ورجيني اللي بعدها</button>
+</section>
+
+<!-- الهدية الثانية -->
+<section class="screen" id="photo">
+ <div class="small">THE SECOND GIFT</div>
+ <div class="moon">✧</div>
+ <h2>هيدي الصورة</h2>
+ <div class="card">
+  <div id="photoPlaceholder" class="big">📷</div>
+  <img id="picture" class="photo" alt="صورة الهدية">
+  <p id="photoCaption">في صور بتضل عالقة بالقلب...</p>
+ </div>
+ <button onclick="completeGift(1)">خلصت، ورجيني الأخيرة</button>
+</section>
+
+<!-- الهدية الثالثة -->
+<section class="screen" id="memory">
+ <div class="small">THE THIRD GIFT</div>
+ <div class="moon">♡</div>
+ <h2>هيدا المسج</h2>
+ <div class="card">
+  <div class="memory" id="memoryText"></div>
+ </div>
+ <button onclick="completeGift(2)">كمّلي ❤️</button>
+</section>
+
+<!-- النهاية -->
+<section class="screen" id="ending">
+ <div class="small">A LITTLE MESSAGE</div>
+ <div class="moon">☾</div>
+ <h1>وهون بتخلص الحكاية...</h1>
+ <div class="line"></div>
+ <p id="endingText"></p>
+ <div class="footer">WITH LOVE, ALWAYS</div>
+</section>
+
+</main>
+
+<script>
+// ===========================
+// عدّل محتويات الموقع من هون
+// ===========================
+
+const CONFIG = {
+ questions:[
+  "بتشتاقيلي؟",
+  "زعلانه مني من شي أنا ما بعرفه؟",
+  "اوصفِي عبود من نظرك",
+  "هل جاوبتي بصدق؟ 😂😂"
+ ],
+
+ songName:"البدلة والفستان",
+ songUrl:"",
+
+ photoUrl:"",
+ photoCaption:"في صور بتضل عالقة بالقلب...",
+
+ memory:"اكتبي هون الذكرى اللي ما بتنسيها...",
+
+ ending:"هاد نعمل بس عشانك وإلك، وصُنع بحب ❤️"
+};
+
+// ===========================
+// تجهيز الأسئلة
+// ===========================
+
+let currentQuestion=0;
+const answers=[];
+
+const qTitle=document.getElementById("qTitle");
+const qAnswer=document.getElementById("qAnswer");
+
+function renderQuestion(){
+ qTitle.textContent=CONFIG.questions[currentQuestion];
+ document.getElementById("qNumber").textContent=
+ "السؤال "+(currentQuestion+1)+" من 4";
+
+ document.getElementById("qProgress").style.width=
+ ((currentQuestion+1)/4*100)+"%";
+
+ document.getElementById("nextQuestion").textContent=
+ currentQuestion===3?"خلصت الأسئلة ❤️":"التالي ❤️";
+
+ qAnswer.value=answers[currentQuestion]||"";
+ qAnswer.placeholder="اكتبي إجابتك هون...";
+}
+
+function nextQuestion(){
+ const answer=qAnswer.value.trim();
+
+ if(!answer){
+  alert("جاوبي عيني، ما ضل غير هالسؤال ❤️");
+  return;
+ }
+
+ answers[currentQuestion]=answer;
+
+ try{
+  sessionStorage.setItem("threeSecretsAnswers",JSON.stringify(answers));
+ }catch(e){}
+
+ if(currentQuestion<3){
+  currentQuestion++;
+  renderQuestion();
+ }else{
+  show("gifts");
+ }
+}
+
+// ===========================
+// تجهيز الهدايا
+// ===========================
+
+document.getElementById("songName").textContent=CONFIG.songName;
+document.getElementById("audio").src=CONFIG.songUrl;
+document.getElementById("memoryText").textContent=CONFIG.memory;
+document.getElementById("endingText").textContent=CONFIG.ending;
+document.getElementById("photoCaption").textContent=CONFIG.photoCaption;
+
+if(CONFIG.photoUrl){
+ const pic=document.getElementById("picture");
+ pic.src=CONFIG.photoUrl;
+ pic.style.display="block";
+ document.getElementById("photoPlaceholder").style.display="none";
+}
+
+let completed=0;
+
+function openGift(n){
+ if(n!==completed)return;
+ const screens=["song","photo","memory"];
+ show(screens[n]);
+}
+
+function completeGift(n){
+ if(n!==completed)return;
+
+ if(n===0){
+  document.getElementById("audio").pause();
+ }
+
+ completed++;
+
+ const gift=document.getElementById("gift"+n);
+ gift.classList.remove("available");
+ gift.classList.add("done");
+ gift.querySelector(".gift-status").textContent="✓ خلصت";
+
+ document.getElementById("giftProgress").style.width=
+ (completed/3*100)+"%";
+
+ if(completed===3){
+  show("ending");
+  return;
+ }
+
+ const next=document.getElementById("gift"+completed);
+ next.classList.remove("locked");
+ next.classList.add("available");
+ next.querySelector(".gift-status").textContent="افتحيها";
+
+ show("gifts");
+}
+
+// ===========================
+// التنقل
+// ===========================
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>
+  s.classList.remove("active")
+ );
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);
+ if(id==="questions")renderQuestion();
+}
+
+// ===========================
+// النجوم
+// ===========================
+
+const stars=document.getElementById("stars");
+
+for(let i=0;i<90;i++){
+ const s=document.createElement("i");
+ s.className="star";
+ s.style.left=Math.random()*100+"%";
+ s.style.top=Math.random()*100+"%";
+ s.style.width=(Math.random()*2+1)+"px";
+ s.style.height=s.style.width;
+ s.style.animationDelay=Math.random()*3+"s";
+ stars.appendChild(s);
+}
+</script>
+</body>
+</html>
